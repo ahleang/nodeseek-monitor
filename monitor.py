@@ -6,7 +6,7 @@ from email.header import Header
 import feedparser
 
 RSS_URL = "https://nodeseek.com"
-KEYWORDS = ["rn", "racknerd"]  # 监控关键词（不区分大小写）
+KEYWORDS = ["rn", "racknerd", "wawo", "hkc", "黑五", "闪购", "lowend"]  # 监控关键词（不区分大小写）
 HISTORY_FILE = "seen.json"
 
 SMTP_SERVER = os.environ.get("SMTP_SERVER")
