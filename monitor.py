@@ -14,7 +14,7 @@ RSS_URL = "https://nodeseek.com"
 HISTORY_FILE = "history.txt"
 
 # 从 GitHub Secrets 读取 Gmail 配置
-SMTP_SERVER = "gmail.com"
+SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 465
 GMAIL_USER = os.environ.get("GMAIL_USER")
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD")
