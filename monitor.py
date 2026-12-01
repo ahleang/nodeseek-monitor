@@ -1,75 +1,77 @@
 import os
-import json
+import re
 import smtplib
+import feedparser
 from email.mime.text import MIMEText
 from email.header import Header
-import feedparser
+
+# ================= 1. 在这里修改你的监控关键词 =================
+# 支持正则表达式，多个词用 | 隔开，不区分大小写，无长度限制
+KEYWORDS_REGEX = r"rn|rack|racknerd|wawo|hkc|lowend|hkcloud|黑五|闪购"
+# ===============================================================
 
 RSS_URL = "https://nodeseek.com"
-KEYWORDS = ["rn", "racknerd", "wawo", "hkc", "黑五", "闪购", "lowend", "rack"]  # 监控关键词（不区分大小写）
-HISTORY_FILE = "seen.json"
+HISTORY_FILE = "history.txt"
 
-SMTP_SERVER = os.environ.get("SMTP_SERVER")
-SMTP_PORT = int(os.environ.get("SMTP_PORT", 465))
-SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
-SENDER_PASS = os.environ.get("SENDER_PASS")
+# 从 GitHub Secrets 读取 Gmail 配置
+SMTP_SERVER = "gmail.com"
+SMTP_PORT = 465
+GMAIL_USER = os.environ.get("GMAIL_USER")
+GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
 
-def load_history():
-    if os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-            return set(json.load(f))
-    return set()
-
-def save_history(seen_set):
-    recent_list = list(seen_set)[-500:]
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(recent_list, f, ensure_ascii=False, indent=2)
-
-def send_email(matched_posts):
-    content_lines = ["发现包含 RN 的 NodeSeek 新帖：\n"]
-    for title, link in matched_posts:
-        content_lines.append(f"• {title}\n  {link}\n")
-    
-    body = "\n".join(content_lines)
-    msg = MIMEText(body, "plain", "utf-8")
-    msg["From"] = Header(f"NodeSeek监控 <{SENDER_EMAIL}>")
-    msg["To"] = Header(RECEIVER_EMAIL)
-    msg["Subject"] = Header(f"🚨 NodeSeek 发现 {len(matched_posts)} 条 RN 新帖", "utf-8")
+def send_email(title, link, summary):
+    content = f"""
+    <h3>🎯 NodeSeek 监控命中提醒</h3>
+    <p><b>帖子标题：</b>{title}</p>
+    <p><b>帖子链接：</b><a href="{link}">{link}</a></p>
+    <p><b>内容摘要：</b>{summary[:200]}...</p>
+    """
+    msg = MIMEText(content, "html", "utf-8")
+    msg["From"] = Header(f"NodeSeek监控 <{GMAIL_USER}>", "utf-8")
+    msg["To"] = Header(RECEIVER_EMAIL, "utf-8")
+    msg["Subject"] = Header(f"[NS监控] {title}", "utf-8")
 
     try:
-        with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT) as server:
-            server.login(SENDER_EMAIL, SENDER_PASS)
-            server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
-        print(f"成功发送邮件，共 {len(matched_posts)} 条。")
+        server = smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT)
+        server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+        server.sendmail(GMAIL_USER, [RECEIVER_EMAIL], msg.as_string())
+        server.quit()
+        print(f"✅ Gmail 发送成功: {title}")
     except Exception as e:
-        print(f"邮件发送失败: {e}")
+        print(f"❌ Gmail 发送失败: {e}")
+        raise e  # 抛出异常以便在 GitHub Actions 中看到红色报错
 
 def main():
-    seen_links = load_history()
-    is_first_run = len(seen_links) == 0
-    
-    feed = feedparser.parse(RSS_URL)
-    if not feed.entries:
-        print("未获取到 RSS 数据。")
-        return
+    if not os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+            pass
 
-    matched_posts = []
+    with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+        pushed_links = set(f.read().splitlines())
+
+    feed = feedparser.parse(RSS_URL)
+    new_links = []
+
     for entry in feed.entries:
         link = entry.link
+        if link in pushed_links:
+            continue
+
         title = entry.title
-        if link not in seen_links:
-            seen_links.add(link)
-            if not is_first_run:
-                if any(kw.lower() in title.lower() for kw in KEYWORDS):
-                    matched_posts.append((title, link))
+        summary = getattr(entry, "summary", "")
+        full_text = f"{title} {summary}"
 
-    if matched_posts:
-        send_email(matched_posts)
-    else:
-        print("本次检查无匹配新帖。")
+        # 正则匹配（忽略大小写）
+        if re.search(KEYWORDS_REGEX, full_text, re.IGNORECASE):
+            send_email(title, link, summary)
+            new_links.append(link)
 
-    save_history(seen_links)
+    # 保存已推送记录，只保留最近 500 条防止文件膨胀
+    if new_links:
+        all_links = list(pushed_links) + new_links
+        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+            f.write("\n".join(all_links[-500:]) + "\n")
 
 if __name__ == "__main__":
     main()
