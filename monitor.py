@@ -7,7 +7,7 @@ from email.header import Header
 
 # ================= 1. 在这里修改你的监控关键词 =================
 # 支持正则表达式，多个词用 | 隔开，不区分大小写，无长度限制
-KEYWORDS_REGEX = r"rn|rack|racknerd|wawo|hkc|lowend|hkcloud|黑五|闪购"
+KEYWORDS_REGEX = r"rn|rack|wawo|hkc|lowend|黑五|闪购"
 # ===============================================================
 
 RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
