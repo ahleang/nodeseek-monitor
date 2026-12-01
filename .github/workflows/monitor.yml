@@ -5,9 +5,6 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   check-rss:
     runs-on: ubuntu-latest
@@ -16,9 +13,17 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Restore seen history
+        uses: actions/cache@v4
+        with:
+          path: seen.json
+          key: nodeseek-seen-${{ github.run_id }}
+          restore-keys: |
+            nodeseek-seen-
 
       - name: Install dependencies
         run: pip install feedparser
@@ -31,10 +36,3 @@ jobs:
           SENDER_PASS: ${{ secrets.SENDER_PASS }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
         run: python monitor.py
-
-      - name: Save history
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add seen.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update seen posts" && git push)
