@@ -10,7 +10,7 @@ from email.header import Header
 KEYWORDS_REGEX = r"rn|rack|racknerd|wawo|hkc|lowend|hkcloud|黑五|的"
 # ===============================================================
 
-RSS_URL = "https://nodeseek.com"
+RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
 HISTORY_FILE = "history.txt"
 
 # 从 GitHub Secrets 读取 Gmail 配置
