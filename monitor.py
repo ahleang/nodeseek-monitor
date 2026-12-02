@@ -11,7 +11,7 @@ KEYWORDS_REGEX = r"rn|rack|wawo|hkc|lowend|黑五|闪购"
 # ===============================================================
 
 # 屏蔽关键词（包含以下任意词直接跳过不发邮件，不区分大小写）
-EXCLUDE_REGEX = r"nq|tq"
+EXCLUDE_REGEX = r"nq|tq|融合怪"
 # ===============================================================
 
 RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
