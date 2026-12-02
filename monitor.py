@@ -12,7 +12,7 @@ KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|rack|wawo|hkc|lowend|黑五|闪�
 
 # ================= 2. 屏蔽关键词（仅匹配标题） =================
 # 顺手过滤掉 [收] 求购帖和抽奖帖，减少干扰
-EXCLUDE_REGEX = r"nq|tq|融合怪"
+EXCLUDE_REGEX = r"nq|tq|融合怪|收|求"
 # ===============================================================
 
 RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
