@@ -73,6 +73,10 @@ def main():
         summary = getattr(entry, "summary", "")
         full_text = f"{title} {summary}"
 
+        title = entry.title
+        summary = getattr(entry, "summary", "")
+        full_text = f"{title} {summary}"
+
         # 先检查是否包含屏蔽词，包含则直接跳过
         if EXCLUDE_REGEX and re.search(EXCLUDE_REGEX, full_text, re.IGNORECASE):
             print(f"🚫 已屏蔽帖子: {title}")
