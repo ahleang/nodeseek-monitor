@@ -52,6 +52,12 @@ def main():
 
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
     feed = feedparser.parse(RSS_URL, request_headers=headers)
+    print(f"📡 本次抓取到 {len(feed.entries)} 条最新帖子")
+    if feed.entries:
+        print(f"📝 最新一条帖子标题: {feed.entries[0].title}")
+    else:
+        print("⚠️ 抓取为空，可能触发了 Cloudflare 防护拦截")
+
 
 
     new_links = []
