@@ -7,12 +7,12 @@ from email.header import Header
 
 # ================= 1. 监控关键词（仅匹配标题） =================
 # (?<![a-zA-Z])rn(?![a-zA-Z])：既防止匹配 warning/return，又能抓到“出rn”这种中英粘连写法
-KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|rack|wawo|hkc|lowend|黑五|闪购|年付|年"
+KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|rack|wawo|hkc|lowend|黑五|闪购|年付"
 # ===============================================================
 
 # ================= 2. 屏蔽关键词（仅匹配标题） =================
 # 顺手过滤掉 [收] 求购帖和抽奖帖，减少干扰
-EXCLUDE_REGEX = r"nq|tq|融合怪|\[收\]|求购|抽奖"
+EXCLUDE_REGEX = r"nq|tq|融合怪"
 # ===============================================================
 
 RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
