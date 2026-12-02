@@ -1,9 +1,9 @@
 name: NodeSeek Gmail Monitor
 
 on:
-  schedule:
+  #schedule:
     # 每  分钟自动运行一次
-    - cron: '*/5 * * * *'
+    #- cron: '*/5 * * * *'
   # 允许手动点击测试运行
   workflow_dispatch:
 
