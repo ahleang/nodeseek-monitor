@@ -44,7 +44,7 @@ def send_email(title, link, summary):
         print(f"✅ Gmail 发送成功: {title}")
     except Exception as e:
         print(f"❌ Gmail 发送失败: {e}")
-        raise e  # 抛出异常以便在 GitHub Actions 中看到红色报错
+        raise e
 
 def main():
     if not os.path.exists(HISTORY_FILE):
@@ -62,8 +62,6 @@ def main():
     else:
         print("⚠️ 抓取为空，可能触发了 Cloudflare 防护拦截")
 
-
-
     new_links = []
 
     for entry in feed.entries:
@@ -74,6 +72,7 @@ def main():
         title = entry.title
         summary = getattr(entry, "summary", "")
         full_text = f"{title} {summary}"
+
         # 先检查是否包含屏蔽词，包含则直接跳过
         if EXCLUDE_REGEX and re.search(EXCLUDE_REGEX, full_text, re.IGNORECASE):
             print(f"🚫 已屏蔽帖子: {title}")
