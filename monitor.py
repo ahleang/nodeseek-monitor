@@ -6,15 +6,13 @@ from email.mime.text import MIMEText
 from email.header import Header
 
 # ================= 1. 监控关键词（仅匹配标题） =================
-# \brn\b：防止匹配到 return/warning 等英文词
-# racknerd：精准锁定 RN，避免匹配到其他含 rack 的词
-# 保留“年付”：在仅匹配标题时，通常只有特价传家宝或低价年付机才会把“年付”写进标题，误报率大幅降低
-KEYWORDS_REGEX = r"\brn\b|racknerd|wawo|hkc|lowend|黑五|闪购|年付"
+# (?<![a-zA-Z])rn(?![a-zA-Z])：既防止匹配 warning/return，又能抓到“出rn”这种中英粘连写法
+KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|racknerd|wawo|hkc|lowend|黑五|闪购|年付"
 # ===============================================================
 
 # ================= 2. 屏蔽关键词（仅匹配标题） =================
-# 在标题中过滤掉求购帖、纯测评帖、抽奖水帖，只留促销和出机帖
-EXCLUDE_REGEX = r"nq|tq|融合怪"
+# 顺手过滤掉 [收] 求购帖和抽奖帖，减少干扰
+EXCLUDE_REGEX = r"nq|tq|融合怪|\[收\]|求购|抽奖"
 # ===============================================================
 
 RSS_URL = "https://" + "www.nodeseek.com" + "/rss.xml"
@@ -28,11 +26,14 @@ GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
 
 def send_email(title, link, summary):
+    # 清理 summary 中的 HTML 标签（如 <p>, <br>, <img>），让邮件正文更干净
+    clean_summary = re.sub(r"<[^>]+>", "", summary).strip()
+    
     content = f"""
     <h3>🎯 NodeSeek 监控命中提醒</h3>
     <p><b>帖子标题：</b>{title}</p>
     <p><b>帖子链接：</b><a href="{link}">{link}</a></p>
-    <p><b>内容摘要：</b>{summary[:200]}...</p>
+    <p><b>内容摘要：</b>{clean_summary[:200]}...</p>
     """
     msg = MIMEText(content, "html", "utf-8")
     msg["From"] = Header(f"NodeSeek监控 <{GMAIL_USER}>", "utf-8")
@@ -57,7 +58,9 @@ def main():
     with open(HISTORY_FILE, "r", encoding="utf-8") as f:
         pushed_links = set(f.read().splitlines())
 
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
     feed = feedparser.parse(RSS_URL, request_headers=headers)
     print(f"📡 本次抓取到 {len(feed.entries)} 条最新帖子")
     if feed.entries:
@@ -74,19 +77,14 @@ def main():
 
         title = entry.title
         summary = getattr(entry, "summary", "")
-        full_text = f"{title} {summary}"
 
-        title = entry.title
-        summary = getattr(entry, "summary", "")
-        full_text = f"{title} {summary}"
-
-        # 先检查是否包含屏蔽词，包含则直接跳过
-        if EXCLUDE_REGEX and re.search(EXCLUDE_REGEX, full_text, re.IGNORECASE):
+        # 1. 仅对 title 检查屏蔽词
+        if EXCLUDE_REGEX and re.search(EXCLUDE_REGEX, title, re.IGNORECASE):
             print(f"🚫 已屏蔽帖子: {title}")
             continue
 
-        # 正则匹配（忽略大小写）
-        if re.search(KEYWORDS_REGEX, full_text, re.IGNORECASE):
+        # 2. 仅对 title 进行正则匹配
+        if re.search(KEYWORDS_REGEX, title, re.IGNORECASE):
             send_email(title, link, summary)
             new_links.append(link)
 
