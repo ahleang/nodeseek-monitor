@@ -50,7 +50,10 @@ def main():
     with open(HISTORY_FILE, "r", encoding="utf-8") as f:
         pushed_links = set(f.read().splitlines())
 
-    feed = feedparser.parse(RSS_URL)
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
+    feed = feedparser.parse(RSS_URL, request_headers=headers)
+
+
     new_links = []
 
     for entry in feed.entries:
