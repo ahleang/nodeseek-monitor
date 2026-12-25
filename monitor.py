@@ -8,7 +8,7 @@ from email.header import Header
 # ================= 1. 监控关键词（仅匹配标题） =================
 # (?<![a-zA-Z])rn(?![a-zA-Z])：既防止匹配 warning/return，又能抓到“出rn”这种中英粘连写法
 # ===============================================================
-KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|rack|闪购|dedirock|serverhost|hostsailor|vpsnerds"
+KEYWORDS_REGEX = r"(?<![a-zA-Z])rn(?![a-zA-Z])|rack|闪购|dedirock|serverhost|hostsailor|BF2026-CA"
 # ===============================================================
 
 # ================= 2. 屏蔽关键词（仅匹配标题） =================
